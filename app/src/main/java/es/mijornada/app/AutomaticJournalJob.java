@@ -10,6 +10,9 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.WebSettings;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import androidx.webkit.WebViewAssetLoader;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.util.Calendar;
@@ -64,13 +67,22 @@ public final class AutomaticJournalJob extends JobService {
             WebSettings cfg = worker.getSettings();
             cfg.setJavaScriptEnabled(true);
             cfg.setDomStorageEnabled(true);
-            cfg.setAllowFileAccess(true);
+            cfg.setAllowFileAccess(false);
             cfg.setAllowFileAccessFromFileURLs(false);
             cfg.setAllowUniversalAccessFromFileURLs(false);
+            WebViewAssetLoader assets = new WebViewAssetLoader.Builder()
+                    .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                    .build();
             worker.setWebViewClient(new WebViewClient() {
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                    return assets.shouldInterceptRequest(request.getUrl());
+                }
+
                 @Override
                 public void onPageFinished(WebView view, String url) {
                     if (stopping || view != worker) return;
+                    if (MainActivity.isVisible) { finish(false); return; }
                     // El JS sincroniza jornadas al iniciar; confirmar su carga.
                     view.evaluateJavascript(
                             "Boolean(window.miJornadaBridge && window.miJornadaBridge.syncCompleted && window.miJornadaBridge.syncCompleted())",
@@ -89,7 +101,7 @@ public final class AutomaticJournalJob extends JobService {
             });
             timeout = () -> finish(true);
             handler.postDelayed(timeout, 25000L);
-            worker.loadUrl("file:///android_asset/index.html");
+            worker.loadUrl("https://appassets.androidplatform.net/assets/index.html");
             return true;
         } catch (Throwable error) {
             clearWebView();

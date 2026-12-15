@@ -47,7 +47,6 @@
     navButton('summary','chart','Resumen') +
     navButton('notes','notes','Notas') +
     navButton('vacations','umbrella','Vacaciones') +
-    navButton('ai','sparkles','IA Asistente (beta)') +
     (document.getElementById('documentsView') ? navButton('documents','notes','Documentos') : '') +
     navButton('settings','settings','Ajustes') +
     (document.getElementById('serviceList') ? navButton('services','save','Hojas de servicio') : '') +
@@ -83,7 +82,6 @@
     ['summary','chart','Resumen'],
     ['notes','notes','Notas'],
     ['vacations','umbrella','Vacaciones'],
-    ['ai','sparkles','IA'],
     ['settings','settings','Ajustes']
   ];
   bottom.innerHTML = shortcuts.map(function (item) {
@@ -261,7 +259,7 @@
         calendar.insertAdjacentElement('afterend',hint);
       }
     }
-    if (page === 'cloud' || page === 'ai') {
+    if (page === 'cloud') {
       window.dispatchEvent(new CustomEvent('mi-jornada:open-tool',{detail:{page:page}}));
       return;
     }

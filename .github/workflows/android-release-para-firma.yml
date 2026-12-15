@@ -1,18 +1,8 @@
-name: Mi Jornada - compilar APK release para firma privada
+name: Mi Jornada - preparar versión Android
 on:
-  push:
-    branches: [main, fix/gemini-config-import]
-    paths:
-      - .github/workflows/android-release-para-firma.yml
-      - tests/documentos.test.cjs
-      - tests/android.test.js
-      - tests/assistant.test.js
-      - mi-jornada-assistant.js
-      - mi-jornada-gemini.js
-      - app/build.gradle
-      - app/src/main/java/es/mijornada/app/MainActivity.java
-      - app/src/main/assets/index.html
   workflow_dispatch:
+  push:
+    branches: [release/mi-jornada-2.7-sin-ia]
 permissions:
   contents: read
 jobs:
@@ -21,30 +11,34 @@ jobs:
     steps:
       - name: Descargar proyecto
         uses: actions/checkout@v4
-      - name: Instalar Java 17
+      - name: Preparar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
-      - name: Preparar herramientas
+      - name: Instalar Gradle
         run: |
           curl --fail --location --silent --show-error https://services.gradle.org/distributions/gradle-8.7-bin.zip -o gradle.zip
           unzip -q gradle.zip
-      - name: Copiar interfaz y asistente
+      - name: Preparar interfaz
         run: |
-          cp dashboard.css dashboard.js mi-jornada-assistant.js mi-jornada-gemini.js firebase-web-config.js app/src/main/assets/
-          node --check app/src/main/assets/mi-jornada-documents.js
-          node --check mi-jornada-assistant.js
-          node --check mi-jornada-gemini.js
-          node --test tests/android.test.js tests/assistant.test.js tests/documentos.test.cjs
-      - name: Compilar release sin firma
+          cp dashboard.css dashboard.js firebase-web-config.js app/src/main/assets/
+          node --test tests/android.test.js tests/documentos.test.cjs tests/ajustes.test.js tests/registros.test.js
+      - name: Compilar versión de distribución
         run: ./gradle-8.7/bin/gradle --no-daemon assembleRelease
-      - name: Guardar APK para firmar fuera de GitHub
+      - name: Alinear APK y preparar herramientas de firma pública
+        run: |
+          set -euo pipefail
+          SDK_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p release-files
+          "$SDK_TOOLS/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk release-files/Mi-Jornada-2.7-alineada.apk
+          cp "$SDK_TOOLS/lib/apksigner.jar" release-files/
+      - name: Guardar archivos de compilación
         uses: actions/upload-artifact@v4
         with:
-          name: Mi-Jornada-2.7-RELEASE-SIN-FIRMA
-          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          name: Mi-Jornada-2.7-para-firma-local
+          path: release-files/
           if-no-files-found: error
           retention-days: 7
