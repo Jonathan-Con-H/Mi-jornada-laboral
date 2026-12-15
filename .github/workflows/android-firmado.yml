@@ -5,9 +5,6 @@ name: Mi Jornada - APK Android firmado
 # No usar la clave de depuración efímera de los runners de GitHub.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: read
@@ -44,18 +41,16 @@ jobs:
             https://services.gradle.org/distributions/gradle-8.7-bin.zip -o gradle.zip
           unzip -q gradle.zip
 
-      - name: Sincronizar diseño y asistente web dentro de Android
+      - name: Sincronizar diseño web dentro de Android
         shell: bash
         run: |
           set -euo pipefail
-          cp dashboard.css dashboard.js mi-jornada-assistant.js mi-jornada-gemini.js firebase-web-config.js app/src/main/assets/
+          cp dashboard.css dashboard.js firebase-web-config.js app/src/main/assets/
           test -s app/src/main/assets/dashboard.css
           test -s app/src/main/assets/dashboard.js
           node --check app/src/main/assets/mi-jornada-documents.js
           node --test tests/android.test.js tests/documentos.test.cjs
           node --check app/src/main/assets/dashboard.js
-          node --check app/src/main/assets/mi-jornada-assistant.js
-          node --check app/src/main/assets/mi-jornada-gemini.js
 
       - name: Compilar APK de distribución
         shell: bash
