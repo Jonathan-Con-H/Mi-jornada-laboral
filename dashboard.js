@@ -43,6 +43,7 @@
     '<button type="button" class="mj-menu-toggle" aria-controls="mjMainMenu" aria-expanded="false" aria-label="Abrir menú de secciones">' + glyph('menu') + '</button></div>' +
     '<nav id="mjMainMenu" class="mj-sidebar-menu" aria-label="Secciones">' +
     navButton('calendar','calendar','Calendario') +
+    navButton('holidays','calendar','Festivos') +
     navButton('register','clock','Registro jornada') +
     navButton('summary','chart','Resumen') +
     navButton('notes','notes','Notas') +
@@ -263,7 +264,7 @@
       window.dispatchEvent(new CustomEvent('mi-jornada:open-tool',{detail:{page:page}}));
       return;
     }
-    const tabPage = page === 'summary' ? 'summary' :
+    const tabPage = page === 'holidays' ? 'holidays' : page === 'summary' ? 'summary' :
       page === 'backup' ? 'backup' : page === 'vacations' ? (document.getElementById('vacationsView') ? 'vacations' : 'vacation') :
       page === 'services' ? 'settings' : page === 'documents' ? 'documents' : page === 'settings' ? 'settings' : 'calendar';
     const tab = document.querySelector('button.tab[data-tab="' + tabPage + '"]');
@@ -271,7 +272,7 @@
     document.querySelectorAll('[data-mj-go]').forEach(function (btn) {
       btn.classList.toggle('active', btn.dataset.mjGo === page);
     });
-    const target = page === 'register' ? $mj('entryForm') :
+    const target = page === 'holidays' ? $mj('holidaysView') : page === 'register' ? $mj('entryForm') :
       page === 'notes' ? $mj('notes') :
       page === 'settings' ? $mj('settingsView') :
       page === 'summary' ? $mj('summaryView') :

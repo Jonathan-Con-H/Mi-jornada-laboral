@@ -51,3 +51,13 @@ test("los scripts que gobiernan la navegación son sintácticamente válidos",()
   assert.doesNotThrow(()=>new Function(match[1]));
   assert.doesNotThrow(()=>new Function(dashboard));
 });
+test("Festivos se abre desde el menú y muestra su sección",()=>{
+  const android=fs.readFileSync(path.join(__dirname,"../app/src/main/assets/index.html"),"utf8");
+  assert.match(dashboard,/navButton\('holidays','calendar','Festivos'\)/);
+  assert.match(dashboard,/page === 'holidays' \? 'holidays'/);
+  assert.match(dashboard,/page === 'holidays' \? \$mj\('holidaysView'\)/);
+  assert.match(android,/data-tab="holidays"/);
+  assert.match(android,/id="holidaysView"/);
+  assert.match(android,/id="officialHolidayList"/);
+  assert.match(android,/dashboard\.js\?v=10/);
+});
